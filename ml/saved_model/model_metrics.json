@@ -1,0 +1,1626 @@
+{
+  "selected_model": "XGBoost",
+  "selection_reason": "XGBoost outperformed Random Forest on F1-score (0.8031 vs 0.7535) and PR-AUC (0.9027 vs 0.8911) on the stratified test split while supporting SHAP TreeExplainer.",
+  "trained_at": "2026-12-18T13:22:20.473643+00:00",
+  "train_rows": 48000,
+  "test_rows": 12000,
+  "train_fraud_count": 864,
+  "test_fraud_count": 216,
+  "dataset_info": {
+    "source": {
+      "source_type": "paysim_schema_synthetic_benchmark",
+      "file_name": "paysim_synthetic.csv",
+      "is_synthetic_demo": true,
+      "note": "Trained on a 60,000-row PaySim-schema synthetic benchmark dataset reproducing PaySim mobile money fraud dynamics. Drop the full Kaggle PaySim CSV into ml/dataset/ and re-run ml/train.py to train on the full 6.3M-row dataset."
+    },
+    "total_rows": 60000,
+    "num_raw_columns": 11,
+    "columns": [
+      "step",
+      "type",
+      "amount",
+      "nameOrig",
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "nameDest",
+      "oldbalanceDest",
+      "newbalanceDest",
+      "isFraud",
+      "isFlaggedFraud"
+    ],
+    "missing_values": {
+      "step": 0,
+      "type": 0,
+      "amount": 0,
+      "nameOrig": 0,
+      "oldbalanceOrg": 0,
+      "newbalanceOrig": 0,
+      "nameDest": 0,
+      "oldbalanceDest": 0,
+      "newbalanceDest": 0,
+      "isFraud": 0,
+      "isFlaggedFraud": 0
+    },
+    "total_missing": 0,
+    "fraud_count": 1080,
+    "legit_count": 58920,
+    "fraud_rate_pct": 1.8,
+    "type_breakdown": [
+      {
+        "type": "CASH_OUT",
+        "total_count": 21212,
+        "fraud_count": 517,
+        "legit_count": 20695,
+        "fraud_rate_pct": 2.437,
+        "avg_amount": 62094.1,
+        "total_amount": 1317140113.83
+      },
+      {
+        "type": "PAYMENT",
+        "total_count": 19898,
+        "fraud_count": 0,
+        "legit_count": 19898,
+        "fraud_rate_pct": 0.0,
+        "avg_amount": 5685.68,
+        "total_amount": 113133570.7
+      },
+      {
+        "type": "CASH_IN",
+        "total_count": 13042,
+        "fraud_count": 0,
+        "legit_count": 13042,
+        "fraud_rate_pct": 0.0,
+        "avg_amount": 56702.75,
+        "total_amount": 739517219.66
+      },
+      {
+        "type": "TRANSFER",
+        "total_count": 5407,
+        "fraud_count": 533,
+        "legit_count": 4874,
+        "fraud_rate_pct": 9.858,
+        "avg_amount": 139610.21,
+        "total_amount": 754872393.3
+      },
+      {
+        "type": "DEBIT",
+        "total_count": 441,
+        "fraud_count": 30,
+        "legit_count": 411,
+        "fraud_rate_pct": 6.803,
+        "avg_amount": 14400.36,
+        "total_amount": 6350560.78
+      }
+    ],
+    "amount_distribution": [
+      {
+        "bucket": "<1K",
+        "total_count": 1668,
+        "fraud_count": 0,
+        "legit_count": 1668
+      },
+      {
+        "bucket": "1K-10K",
+        "total_count": 18339,
+        "fraud_count": 63,
+        "legit_count": 18276
+      },
+      {
+        "bucket": "10K-50K",
+        "total_count": 23237,
+        "fraud_count": 305,
+        "legit_count": 22932
+      },
+      {
+        "bucket": "50K-200K",
+        "total_count": 14412,
+        "fraud_count": 306,
+        "legit_count": 14106
+      },
+      {
+        "bucket": "200K-1M",
+        "total_count": 2252,
+        "fraud_count": 349,
+        "legit_count": 1903
+      },
+      {
+        "bucket": ">1M",
+        "total_count": 92,
+        "fraud_count": 57,
+        "legit_count": 35
+      }
+    ],
+    "amount_stats": {
+      "legit_mean": 44816.7,
+      "legit_median": 21818.4,
+      "fraud_mean": 268901.98,
+      "fraud_median": 125837.38,
+      "max_amount": 3500000.0
+    }
+  },
+  "feature_engineering": {
+    "raw_input_features": [
+      "step",
+      "type",
+      "amount",
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest"
+    ],
+    "engineered_features": [
+      {
+        "name": "step",
+        "display_name": "Transaction Time Step"
+      },
+      {
+        "name": "amount",
+        "display_name": "Transaction Amount"
+      },
+      {
+        "name": "log_amount",
+        "display_name": "Log Transaction Amount"
+      },
+      {
+        "name": "oldbalanceOrg",
+        "display_name": "Sender Previous Balance"
+      },
+      {
+        "name": "newbalanceOrig",
+        "display_name": "Sender New Balance"
+      },
+      {
+        "name": "oldbalanceDest",
+        "display_name": "Receiver Previous Balance"
+      },
+      {
+        "name": "newbalanceDest",
+        "display_name": "Receiver New Balance"
+      },
+      {
+        "name": "sender_balance_diff",
+        "display_name": "Sender Balance Change"
+      },
+      {
+        "name": "receiver_balance_diff",
+        "display_name": "Receiver Balance Change"
+      },
+      {
+        "name": "error_balance_orig",
+        "display_name": "Sender Balance Inconsistency"
+      },
+      {
+        "name": "error_balance_dest",
+        "display_name": "Receiver Balance Inconsistency"
+      },
+      {
+        "name": "abs_error_balance_orig",
+        "display_name": "Absolute Sender Balance Error"
+      },
+      {
+        "name": "abs_error_balance_dest",
+        "display_name": "Absolute Receiver Balance Error"
+      },
+      {
+        "name": "amount_to_orig_ratio",
+        "display_name": "Amount-to-Sender-Balance Ratio"
+      },
+      {
+        "name": "amount_to_dest_ratio",
+        "display_name": "Amount-to-Receiver-Balance Ratio"
+      },
+      {
+        "name": "is_zero_orig_after",
+        "display_name": "Sender Account Emptied After Tx"
+      },
+      {
+        "name": "is_zero_orig_before",
+        "display_name": "Zero Sender Balance Before Tx"
+      },
+      {
+        "name": "is_zero_dest_before",
+        "display_name": "Zero Receiver Balance Before Tx"
+      },
+      {
+        "name": "is_dest_unchanged",
+        "display_name": "Receiver Balance Unchanged After Tx"
+      },
+      {
+        "name": "hour_of_day",
+        "display_name": "Hour of Day"
+      },
+      {
+        "name": "is_night_tx",
+        "display_name": "Off-Hours Transaction Window"
+      },
+      {
+        "name": "type_PAYMENT",
+        "display_name": "Transaction Type: PAYMENT"
+      },
+      {
+        "name": "type_TRANSFER",
+        "display_name": "Transaction Type: TRANSFER"
+      },
+      {
+        "name": "type_CASH_IN",
+        "display_name": "Transaction Type: CASH_IN"
+      },
+      {
+        "name": "type_CASH_OUT",
+        "display_name": "Transaction Type: CASH_OUT"
+      },
+      {
+        "name": "type_DEBIT",
+        "display_name": "Transaction Type: DEBIT"
+      }
+    ],
+    "total_model_features": 26,
+    "leakage_prevention": "Excluded post-hoc identifiers (nameOrig, nameDest, isFlaggedFraud) and fit all imputers, scalers, and encoders strictly on the 80% stratified training fold.",
+    "imbalance_handling": "Stratified 80/20 split (fraud rate 1.8%), balanced class weighting during tree/linear fitting, and 3-fold stratified sigmoid calibration."
+  },
+  "selected_metrics": {
+    "model_name": "XGBoost",
+    "description": "Gradient boosted trees with imbalance weighting and probability calibration.",
+    "threshold": 0.5,
+    "accuracy": 0.9937,
+    "precision": 0.9118,
+    "recall": 0.7176,
+    "f1_score": 0.8031,
+    "roc_auc": 0.9972,
+    "pr_auc": 0.9027,
+    "confusion_matrix": {
+      "tn": 11769,
+      "fp": 15,
+      "fn": 61,
+      "tp": 155,
+      "matrix": [
+        [
+          11769,
+          15
+        ],
+        [
+          61,
+          155
+        ]
+      ]
+    },
+    "roc_curve": [
+      {
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "x": 0.0004,
+        "y": 0.6343
+      },
+      {
+        "x": 0.0014,
+        "y": 0.7315
+      },
+      {
+        "x": 0.0022,
+        "y": 0.7593
+      },
+      {
+        "x": 0.0038,
+        "y": 0.7963
+      },
+      {
+        "x": 0.0056,
+        "y": 0.8287
+      },
+      {
+        "x": 0.008,
+        "y": 0.8657
+      },
+      {
+        "x": 0.0098,
+        "y": 0.9028
+      },
+      {
+        "x": 0.013,
+        "y": 0.9259
+      },
+      {
+        "x": 0.0165,
+        "y": 0.9537
+      },
+      {
+        "x": 0.0238,
+        "y": 0.9769
+      },
+      {
+        "x": 0.0972,
+        "y": 1.0
+      },
+      {
+        "x": 0.5076,
+        "y": 1.0
+      },
+      {
+        "x": 0.5681,
+        "y": 1.0
+      },
+      {
+        "x": 0.6645,
+        "y": 1.0
+      },
+      {
+        "x": 0.7224,
+        "y": 1.0
+      },
+      {
+        "x": 0.7727,
+        "y": 1.0
+      },
+      {
+        "x": 0.808,
+        "y": 1.0
+      },
+      {
+        "x": 0.8428,
+        "y": 1.0
+      },
+      {
+        "x": 0.8738,
+        "y": 1.0
+      },
+      {
+        "x": 1.0,
+        "y": 1.0
+      }
+    ],
+    "pr_curve": [
+      {
+        "x": 0.0,
+        "y": 1.0
+      },
+      {
+        "x": 0.9907,
+        "y": 0.3585
+      },
+      {
+        "x": 1.0,
+        "y": 0.1809
+      },
+      {
+        "x": 1.0,
+        "y": 0.1205
+      },
+      {
+        "x": 1.0,
+        "y": 0.0903
+      },
+      {
+        "x": 1.0,
+        "y": 0.0723
+      },
+      {
+        "x": 1.0,
+        "y": 0.0602
+      },
+      {
+        "x": 1.0,
+        "y": 0.0516
+      },
+      {
+        "x": 1.0,
+        "y": 0.0452
+      },
+      {
+        "x": 1.0,
+        "y": 0.0401
+      },
+      {
+        "x": 1.0,
+        "y": 0.0361
+      },
+      {
+        "x": 1.0,
+        "y": 0.0328
+      },
+      {
+        "x": 1.0,
+        "y": 0.0301
+      },
+      {
+        "x": 1.0,
+        "y": 0.0278
+      },
+      {
+        "x": 1.0,
+        "y": 0.0258
+      },
+      {
+        "x": 1.0,
+        "y": 0.024
+      },
+      {
+        "x": 1.0,
+        "y": 0.0225
+      },
+      {
+        "x": 1.0,
+        "y": 0.0212
+      },
+      {
+        "x": 1.0,
+        "y": 0.02
+      },
+      {
+        "x": 1.0,
+        "y": 0.0189
+      },
+      {
+        "x": 1.0,
+        "y": 0.018
+      }
+    ]
+  },
+  "model_comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "description": "Linear probabilistic baseline with balanced class weights.",
+      "threshold": 0.5,
+      "accuracy": 0.9554,
+      "precision": 0.287,
+      "recall": 0.9954,
+      "f1_score": 0.4456,
+      "roc_auc": 0.9954,
+      "pr_auc": 0.8526,
+      "confusion_matrix": {
+        "tn": 11250,
+        "fp": 534,
+        "fn": 1,
+        "tp": 215,
+        "matrix": [
+          [
+            11250,
+            534
+          ],
+          [
+            1,
+            215
+          ]
+        ]
+      },
+      "roc_curve": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0003,
+          "y": 0.4444
+        },
+        {
+          "x": 0.0005,
+          "y": 0.5463
+        },
+        {
+          "x": 0.0012,
+          "y": 0.5741
+        },
+        {
+          "x": 0.0017,
+          "y": 0.6157
+        },
+        {
+          "x": 0.0021,
+          "y": 0.6343
+        },
+        {
+          "x": 0.003,
+          "y": 0.6852
+        },
+        {
+          "x": 0.0035,
+          "y": 0.7222
+        },
+        {
+          "x": 0.0038,
+          "y": 0.7593
+        },
+        {
+          "x": 0.0046,
+          "y": 0.787
+        },
+        {
+          "x": 0.0053,
+          "y": 0.8102
+        },
+        {
+          "x": 0.0086,
+          "y": 0.8287
+        },
+        {
+          "x": 0.0109,
+          "y": 0.8519
+        },
+        {
+          "x": 0.0132,
+          "y": 0.875
+        },
+        {
+          "x": 0.0165,
+          "y": 0.8935
+        },
+        {
+          "x": 0.0184,
+          "y": 0.9074
+        },
+        {
+          "x": 0.0206,
+          "y": 0.9306
+        },
+        {
+          "x": 0.0223,
+          "y": 0.9444
+        },
+        {
+          "x": 0.0266,
+          "y": 0.963
+        },
+        {
+          "x": 0.0384,
+          "y": 0.9815
+        },
+        {
+          "x": 1.0,
+          "y": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 0.9815,
+          "y": 0.3522
+        },
+        {
+          "x": 1.0,
+          "y": 0.1797
+        },
+        {
+          "x": 1.0,
+          "y": 0.1199
+        },
+        {
+          "x": 1.0,
+          "y": 0.0899
+        },
+        {
+          "x": 1.0,
+          "y": 0.072
+        },
+        {
+          "x": 1.0,
+          "y": 0.06
+        },
+        {
+          "x": 1.0,
+          "y": 0.0514
+        },
+        {
+          "x": 1.0,
+          "y": 0.045
+        },
+        {
+          "x": 1.0,
+          "y": 0.04
+        },
+        {
+          "x": 1.0,
+          "y": 0.036
+        },
+        {
+          "x": 1.0,
+          "y": 0.0327
+        },
+        {
+          "x": 1.0,
+          "y": 0.03
+        },
+        {
+          "x": 1.0,
+          "y": 0.0277
+        },
+        {
+          "x": 1.0,
+          "y": 0.0257
+        },
+        {
+          "x": 1.0,
+          "y": 0.024
+        },
+        {
+          "x": 1.0,
+          "y": 0.0225
+        },
+        {
+          "x": 1.0,
+          "y": 0.0212
+        },
+        {
+          "x": 1.0,
+          "y": 0.02
+        },
+        {
+          "x": 1.0,
+          "y": 0.0189
+        },
+        {
+          "x": 1.0,
+          "y": 0.018
+        }
+      ]
+    },
+    {
+      "model_name": "Decision Tree",
+      "description": "Interpretable single-tree rule learner with depth regularization.",
+      "threshold": 0.5,
+      "accuracy": 0.9704,
+      "precision": 0.3761,
+      "recall": 0.9769,
+      "f1_score": 0.5431,
+      "roc_auc": 0.9851,
+      "pr_auc": 0.8457,
+      "confusion_matrix": {
+        "tn": 11434,
+        "fp": 350,
+        "fn": 5,
+        "tp": 211,
+        "matrix": [
+          [
+            11434,
+            350
+          ],
+          [
+            5,
+            211
+          ]
+        ]
+      },
+      "roc_curve": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 0.3565
+        },
+        {
+          "x": 0.0001,
+          "y": 0.4074
+        },
+        {
+          "x": 0.0002,
+          "y": 0.4352
+        },
+        {
+          "x": 0.0002,
+          "y": 0.4676
+        },
+        {
+          "x": 0.0003,
+          "y": 0.5046
+        },
+        {
+          "x": 0.0004,
+          "y": 0.5324
+        },
+        {
+          "x": 0.0004,
+          "y": 0.537
+        },
+        {
+          "x": 0.0008,
+          "y": 0.5648
+        },
+        {
+          "x": 0.002,
+          "y": 0.7176
+        },
+        {
+          "x": 0.0021,
+          "y": 0.7176
+        },
+        {
+          "x": 0.0027,
+          "y": 0.7639
+        },
+        {
+          "x": 0.003,
+          "y": 0.7685
+        },
+        {
+          "x": 0.0038,
+          "y": 0.7731
+        },
+        {
+          "x": 0.0062,
+          "y": 0.8102
+        },
+        {
+          "x": 0.0063,
+          "y": 0.8102
+        },
+        {
+          "x": 0.0133,
+          "y": 0.8889
+        },
+        {
+          "x": 0.0222,
+          "y": 0.9583
+        },
+        {
+          "x": 0.0224,
+          "y": 0.9676
+        },
+        {
+          "x": 0.0265,
+          "y": 0.9769
+        },
+        {
+          "x": 1.0,
+          "y": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 0.3565,
+          "y": 1.0
+        },
+        {
+          "x": 0.4074,
+          "y": 0.9888
+        },
+        {
+          "x": 0.4352,
+          "y": 0.9792
+        },
+        {
+          "x": 0.4676,
+          "y": 0.9806
+        },
+        {
+          "x": 0.5046,
+          "y": 0.9732
+        },
+        {
+          "x": 0.5324,
+          "y": 0.9583
+        },
+        {
+          "x": 0.537,
+          "y": 0.9587
+        },
+        {
+          "x": 0.5648,
+          "y": 0.9313
+        },
+        {
+          "x": 0.7176,
+          "y": 0.8659
+        },
+        {
+          "x": 0.7176,
+          "y": 0.8611
+        },
+        {
+          "x": 0.7639,
+          "y": 0.8376
+        },
+        {
+          "x": 0.7685,
+          "y": 0.8259
+        },
+        {
+          "x": 0.7731,
+          "y": 0.7877
+        },
+        {
+          "x": 0.8102,
+          "y": 0.7056
+        },
+        {
+          "x": 0.8102,
+          "y": 0.7028
+        },
+        {
+          "x": 0.8889,
+          "y": 0.5501
+        },
+        {
+          "x": 0.9583,
+          "y": 0.4414
+        },
+        {
+          "x": 0.9676,
+          "y": 0.4419
+        },
+        {
+          "x": 0.9769,
+          "y": 0.4034
+        },
+        {
+          "x": 1.0,
+          "y": 0.018
+        }
+      ]
+    },
+    {
+      "model_name": "Random Forest",
+      "description": "Ensemble of decorrelated decision trees with sigmoid probability calibration.",
+      "threshold": 0.5,
+      "accuracy": 0.9926,
+      "precision": 0.9379,
+      "recall": 0.6296,
+      "f1_score": 0.7535,
+      "roc_auc": 0.9969,
+      "pr_auc": 0.8911,
+      "confusion_matrix": {
+        "tn": 11775,
+        "fp": 9,
+        "fn": 80,
+        "tp": 136,
+        "matrix": [
+          [
+            11775,
+            9
+          ],
+          [
+            80,
+            136
+          ]
+        ]
+      },
+      "roc_curve": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0012,
+          "y": 0.662
+        },
+        {
+          "x": 0.0031,
+          "y": 0.7639
+        },
+        {
+          "x": 0.0067,
+          "y": 0.8287
+        },
+        {
+          "x": 0.0096,
+          "y": 0.8796
+        },
+        {
+          "x": 0.0144,
+          "y": 0.9398
+        },
+        {
+          "x": 0.0235,
+          "y": 0.9815
+        },
+        {
+          "x": 0.0822,
+          "y": 1.0
+        },
+        {
+          "x": 0.091,
+          "y": 1.0
+        },
+        {
+          "x": 0.0984,
+          "y": 1.0
+        },
+        {
+          "x": 0.1031,
+          "y": 1.0
+        },
+        {
+          "x": 0.1086,
+          "y": 1.0
+        },
+        {
+          "x": 0.1137,
+          "y": 1.0
+        },
+        {
+          "x": 0.1186,
+          "y": 1.0
+        },
+        {
+          "x": 0.1247,
+          "y": 1.0
+        },
+        {
+          "x": 0.1304,
+          "y": 1.0
+        },
+        {
+          "x": 0.1361,
+          "y": 1.0
+        },
+        {
+          "x": 0.1441,
+          "y": 1.0
+        },
+        {
+          "x": 0.1488,
+          "y": 1.0
+        },
+        {
+          "x": 0.1533,
+          "y": 1.0
+        },
+        {
+          "x": 1.0,
+          "y": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 0.3935,
+          "y": 1.0
+        },
+        {
+          "x": 0.6991,
+          "y": 0.8935
+        },
+        {
+          "x": 0.8194,
+          "y": 0.6996
+        },
+        {
+          "x": 0.8935,
+          "y": 0.5727
+        },
+        {
+          "x": 0.963,
+          "y": 0.4941
+        },
+        {
+          "x": 0.9815,
+          "y": 0.4198
+        },
+        {
+          "x": 0.9907,
+          "y": 0.3639
+        },
+        {
+          "x": 0.9954,
+          "y": 0.3199
+        },
+        {
+          "x": 1.0,
+          "y": 0.2857
+        },
+        {
+          "x": 1.0,
+          "y": 0.2571
+        },
+        {
+          "x": 1.0,
+          "y": 0.2338
+        },
+        {
+          "x": 1.0,
+          "y": 0.2139
+        },
+        {
+          "x": 1.0,
+          "y": 0.1971
+        },
+        {
+          "x": 1.0,
+          "y": 0.1826
+        },
+        {
+          "x": 1.0,
+          "y": 0.169
+        },
+        {
+          "x": 1.0,
+          "y": 0.1561
+        },
+        {
+          "x": 1.0,
+          "y": 0.1395
+        },
+        {
+          "x": 1.0,
+          "y": 0.1254
+        },
+        {
+          "x": 1.0,
+          "y": 0.1121
+        },
+        {
+          "x": 1.0,
+          "y": 0.018
+        }
+      ]
+    },
+    {
+      "model_name": "XGBoost",
+      "description": "Gradient boosted trees with imbalance weighting and probability calibration.",
+      "threshold": 0.5,
+      "accuracy": 0.9937,
+      "precision": 0.9118,
+      "recall": 0.7176,
+      "f1_score": 0.8031,
+      "roc_auc": 0.9972,
+      "pr_auc": 0.9027,
+      "confusion_matrix": {
+        "tn": 11769,
+        "fp": 15,
+        "fn": 61,
+        "tp": 155,
+        "matrix": [
+          [
+            11769,
+            15
+          ],
+          [
+            61,
+            155
+          ]
+        ]
+      },
+      "roc_curve": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0004,
+          "y": 0.6343
+        },
+        {
+          "x": 0.0014,
+          "y": 0.7315
+        },
+        {
+          "x": 0.0022,
+          "y": 0.7593
+        },
+        {
+          "x": 0.0038,
+          "y": 0.7963
+        },
+        {
+          "x": 0.0056,
+          "y": 0.8287
+        },
+        {
+          "x": 0.008,
+          "y": 0.8657
+        },
+        {
+          "x": 0.0098,
+          "y": 0.9028
+        },
+        {
+          "x": 0.013,
+          "y": 0.9259
+        },
+        {
+          "x": 0.0165,
+          "y": 0.9537
+        },
+        {
+          "x": 0.0238,
+          "y": 0.9769
+        },
+        {
+          "x": 0.0972,
+          "y": 1.0
+        },
+        {
+          "x": 0.5076,
+          "y": 1.0
+        },
+        {
+          "x": 0.5681,
+          "y": 1.0
+        },
+        {
+          "x": 0.6645,
+          "y": 1.0
+        },
+        {
+          "x": 0.7224,
+          "y": 1.0
+        },
+        {
+          "x": 0.7727,
+          "y": 1.0
+        },
+        {
+          "x": 0.808,
+          "y": 1.0
+        },
+        {
+          "x": 0.8428,
+          "y": 1.0
+        },
+        {
+          "x": 0.8738,
+          "y": 1.0
+        },
+        {
+          "x": 1.0,
+          "y": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 0.9907,
+          "y": 0.3585
+        },
+        {
+          "x": 1.0,
+          "y": 0.1809
+        },
+        {
+          "x": 1.0,
+          "y": 0.1205
+        },
+        {
+          "x": 1.0,
+          "y": 0.0903
+        },
+        {
+          "x": 1.0,
+          "y": 0.0723
+        },
+        {
+          "x": 1.0,
+          "y": 0.0602
+        },
+        {
+          "x": 1.0,
+          "y": 0.0516
+        },
+        {
+          "x": 1.0,
+          "y": 0.0452
+        },
+        {
+          "x": 1.0,
+          "y": 0.0401
+        },
+        {
+          "x": 1.0,
+          "y": 0.0361
+        },
+        {
+          "x": 1.0,
+          "y": 0.0328
+        },
+        {
+          "x": 1.0,
+          "y": 0.0301
+        },
+        {
+          "x": 1.0,
+          "y": 0.0278
+        },
+        {
+          "x": 1.0,
+          "y": 0.0258
+        },
+        {
+          "x": 1.0,
+          "y": 0.024
+        },
+        {
+          "x": 1.0,
+          "y": 0.0225
+        },
+        {
+          "x": 1.0,
+          "y": 0.0212
+        },
+        {
+          "x": 1.0,
+          "y": 0.02
+        },
+        {
+          "x": 1.0,
+          "y": 0.0189
+        },
+        {
+          "x": 1.0,
+          "y": 0.018
+        }
+      ]
+    },
+    {
+      "model_name": "Isolation Forest",
+      "description": "Unsupervised tree-based anomaly detector evaluated on test labels.",
+      "threshold": 0.619,
+      "accuracy": 0.9752,
+      "precision": 0.3062,
+      "recall": 0.2963,
+      "f1_score": 0.3012,
+      "roc_auc": 0.8869,
+      "pr_auc": 0.2413,
+      "confusion_matrix": {
+        "tn": 11639,
+        "fp": 145,
+        "fn": 152,
+        "tp": 64,
+        "matrix": [
+          [
+            11639,
+            145
+          ],
+          [
+            152,
+            64
+          ]
+        ]
+      },
+      "roc_curve": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 0.0017,
+          "y": 0.0741
+        },
+        {
+          "x": 0.0038,
+          "y": 0.162
+        },
+        {
+          "x": 0.0076,
+          "y": 0.213
+        },
+        {
+          "x": 0.0117,
+          "y": 0.2917
+        },
+        {
+          "x": 0.0147,
+          "y": 0.3519
+        },
+        {
+          "x": 0.0228,
+          "y": 0.4074
+        },
+        {
+          "x": 0.0271,
+          "y": 0.4537
+        },
+        {
+          "x": 0.0351,
+          "y": 0.5
+        },
+        {
+          "x": 0.0435,
+          "y": 0.5463
+        },
+        {
+          "x": 0.0585,
+          "y": 0.588
+        },
+        {
+          "x": 0.0715,
+          "y": 0.6389
+        },
+        {
+          "x": 0.088,
+          "y": 0.6806
+        },
+        {
+          "x": 0.1179,
+          "y": 0.7222
+        },
+        {
+          "x": 0.1465,
+          "y": 0.7685
+        },
+        {
+          "x": 0.1889,
+          "y": 0.8148
+        },
+        {
+          "x": 0.2688,
+          "y": 0.8565
+        },
+        {
+          "x": 0.3553,
+          "y": 0.8935
+        },
+        {
+          "x": 0.5105,
+          "y": 0.9352
+        },
+        {
+          "x": 0.5873,
+          "y": 0.9722
+        },
+        {
+          "x": 1.0,
+          "y": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "x": 0.5324,
+          "y": 0.192
+        },
+        {
+          "x": 0.6852,
+          "y": 0.1234
+        },
+        {
+          "x": 0.75,
+          "y": 0.0901
+        },
+        {
+          "x": 0.8102,
+          "y": 0.073
+        },
+        {
+          "x": 0.838,
+          "y": 0.0604
+        },
+        {
+          "x": 0.875,
+          "y": 0.0525
+        },
+        {
+          "x": 0.8889,
+          "y": 0.0457
+        },
+        {
+          "x": 0.912,
+          "y": 0.0411
+        },
+        {
+          "x": 0.9306,
+          "y": 0.0372
+        },
+        {
+          "x": 0.9352,
+          "y": 0.0337
+        },
+        {
+          "x": 0.9583,
+          "y": 0.0314
+        },
+        {
+          "x": 0.9722,
+          "y": 0.0292
+        },
+        {
+          "x": 0.9815,
+          "y": 0.0272
+        },
+        {
+          "x": 0.9861,
+          "y": 0.0254
+        },
+        {
+          "x": 0.9861,
+          "y": 0.0237
+        },
+        {
+          "x": 0.9861,
+          "y": 0.0222
+        },
+        {
+          "x": 0.9907,
+          "y": 0.021
+        },
+        {
+          "x": 0.9907,
+          "y": 0.0198
+        },
+        {
+          "x": 0.9954,
+          "y": 0.0189
+        },
+        {
+          "x": 1.0,
+          "y": 0.018
+        }
+      ]
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "newbalanceOrig",
+      "display_name": "Sender New Balance",
+      "importance": 0.3177
+    },
+    {
+      "feature": "error_balance_orig",
+      "display_name": "Sender Balance Inconsistency",
+      "importance": 0.26407
+    },
+    {
+      "feature": "abs_error_balance_orig",
+      "display_name": "Absolute Sender Balance Error",
+      "importance": 0.08527
+    },
+    {
+      "feature": "type_PAYMENT",
+      "display_name": "Transaction Type: PAYMENT",
+      "importance": 0.07405
+    },
+    {
+      "feature": "sender_balance_diff",
+      "display_name": "Sender Balance Change",
+      "importance": 0.06712
+    },
+    {
+      "feature": "amount_to_orig_ratio",
+      "display_name": "Amount-to-Sender-Balance Ratio",
+      "importance": 0.04975
+    },
+    {
+      "feature": "error_balance_dest",
+      "display_name": "Receiver Balance Inconsistency",
+      "importance": 0.02248
+    },
+    {
+      "feature": "abs_error_balance_dest",
+      "display_name": "Absolute Receiver Balance Error",
+      "importance": 0.01409
+    },
+    {
+      "feature": "type_TRANSFER",
+      "display_name": "Transaction Type: TRANSFER",
+      "importance": 0.01392
+    },
+    {
+      "feature": "is_dest_unchanged",
+      "display_name": "Receiver Balance Unchanged After Tx",
+      "importance": 0.01219
+    },
+    {
+      "feature": "log_amount",
+      "display_name": "Log Transaction Amount",
+      "importance": 0.0106
+    },
+    {
+      "feature": "is_zero_orig_after",
+      "display_name": "Sender Account Emptied After Tx",
+      "importance": 0.00983
+    },
+    {
+      "feature": "receiver_balance_diff",
+      "display_name": "Receiver Balance Change",
+      "importance": 0.00919
+    },
+    {
+      "feature": "oldbalanceDest",
+      "display_name": "Receiver Previous Balance",
+      "importance": 0.00851
+    },
+    {
+      "feature": "amount",
+      "display_name": "Transaction Amount",
+      "importance": 0.00618
+    },
+    {
+      "feature": "is_night_tx",
+      "display_name": "Off-Hours Transaction Window",
+      "importance": 0.00606
+    },
+    {
+      "feature": "newbalanceDest",
+      "display_name": "Receiver New Balance",
+      "importance": 0.00585
+    },
+    {
+      "feature": "type_DEBIT",
+      "display_name": "Transaction Type: DEBIT",
+      "importance": 0.00468
+    },
+    {
+      "feature": "oldbalanceOrg",
+      "display_name": "Sender Previous Balance",
+      "importance": 0.0046
+    },
+    {
+      "feature": "amount_to_dest_ratio",
+      "display_name": "Amount-to-Receiver-Balance Ratio",
+      "importance": 0.00384
+    },
+    {
+      "feature": "step",
+      "display_name": "Transaction Time Step",
+      "importance": 0.00347
+    },
+    {
+      "feature": "type_CASH_OUT",
+      "display_name": "Transaction Type: CASH_OUT",
+      "importance": 0.00339
+    },
+    {
+      "feature": "hour_of_day",
+      "display_name": "Hour of Day",
+      "importance": 0.00315
+    },
+    {
+      "feature": "is_zero_orig_before",
+      "display_name": "Zero Sender Balance Before Tx",
+      "importance": 0.0
+    },
+    {
+      "feature": "is_zero_dest_before",
+      "display_name": "Zero Receiver Balance Before Tx",
+      "importance": 0.0
+    },
+    {
+      "feature": "type_CASH_IN",
+      "display_name": "Transaction Type: CASH_IN",
+      "importance": 0.0
+    }
+  ],
+  "algorithm_explanations": [
+    {
+      "name": "Logistic Regression",
+      "role": "Linear Baseline",
+      "summary": "Models log-odds of fraud as a linear combination of scaled transaction features using balanced class weights.",
+      "pros": "Fast training, transparent coefficients, strong baseline benchmark.",
+      "cons": "Cannot natively capture non-linear interactions such as balance drainage combined with transaction type."
+    },
+    {
+      "name": "Decision Tree",
+      "role": "Rule-Based Baseline",
+      "summary": "Recursively partitions feature space into human-readable threshold rules based on Gini impurity.",
+      "pros": "Highly interpretable decision paths and handles non-linear thresholds.",
+      "cons": "Single trees have higher variance and can overfit without ensemble averaging."
+    },
+    {
+      "name": "Random Forest",
+      "role": "Primary Ensemble Classifier",
+      "summary": "Bagged ensemble of 160 depth-regularized decision trees trained on bootstrap samples with balanced subsampling and sigmoid probability calibration.",
+      "pros": "High precision-recall stability, resistant to outliers, captures complex balance-error interactions, supports SHAP TreeExplainer.",
+      "cons": "Larger serialized model footprint than single linear models."
+    },
+    {
+      "name": "XGBoost",
+      "role": "Gradient Boosted Challenger",
+      "summary": "Sequential gradient boosted decision trees optimizing regularized log-loss with scale_pos_weight for class imbalance.",
+      "pros": "State-of-the-art tabular performance and fast inference.",
+      "cons": "Requires careful hyperparameter tuning to avoid overfitting minority fraud noise."
+    },
+    {
+      "name": "Isolation Forest",
+      "role": "Unsupervised Anomaly Baseline",
+      "summary": "Isolates anomalous transactions via random feature splits without using fraud labels during tree construction.",
+      "pros": "Detects novel zero-day fraud patterns even without labeled examples.",
+      "cons": "Lower precision than supervised models because legitimate high-value transfers also look isolated."
+    }
+  ]
+}
